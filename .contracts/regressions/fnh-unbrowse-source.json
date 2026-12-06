@@ -1,0 +1,17 @@
+{
+  "claim": "BochaAI, Jina Reader, and Playwright removed; official unbrowse SDK vendored and backend compiles",
+  "test": [
+    "python3.12",
+    ".contracts/regressions/check_unbrowse_only.py"
+  ],
+  "inputs": [
+    "backend/app/**"
+  ],
+  "role": "source",
+  "against": "a15c4a27",
+  "qualified": {
+    "at": "2026-12-06T15:01:53.587508+00:00",
+    "by": "pre-work",
+    "exit": 1
+  }
+}

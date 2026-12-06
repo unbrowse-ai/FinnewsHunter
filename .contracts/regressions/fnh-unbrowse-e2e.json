@@ -1,0 +1,17 @@
+{
+  "claim": "FinnewsHunter UnbrowseSearchTool and EnhancedCrawler verified live against local unbrowse-node",
+  "test": [
+    "python3.12",
+    ".contracts/regressions/check_live_e2e.py"
+  ],
+  "on": [
+    "contract.tick"
+  ],
+  "role": "execution",
+  "against": "a15c4a27",
+  "qualified": {
+    "at": "2026-12-06T15:01:54.197324+00:00",
+    "by": "pre-work",
+    "exit": 1
+  }
+}

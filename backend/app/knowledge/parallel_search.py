@@ -8,7 +8,7 @@ from typing import List, Dict, Any, Set
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 
-from ..tools.bochaai_search import bochaai_search
+from ..tools.unbrowse_search import unbrowse_search as bochaai_search
 from .graph_models import SearchKeywordSet
 
 logger = logging.getLogger(__name__)

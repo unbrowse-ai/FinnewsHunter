@@ -180,11 +180,11 @@ class Settings(BaseSettings):
     BAILIAN_REGION_ID: str = Field(default="cn-beijing", description="百炼 Region ID")
 
     # BochaAI 搜索 API 配置
-    BOCHAAI_API_KEY: Optional[str] = Field(
+    UNBROWSE_AGENT_TOKEN: Optional[str] = Field(
         default=None, description="BochaAI Web Search API Key"
     )
-    BOCHAAI_ENDPOINT: str = Field(
-        default="https://api.bochaai.com/v1/web-search",
+    UNBROWSE_NODE: str = Field(
+        default="http://127.0.0.1:7788",
         description="BochaAI API Endpoint",
     )
 

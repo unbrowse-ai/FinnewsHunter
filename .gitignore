@@ -28,3 +28,5 @@ backend/.crawl_cache/
 backend/celerybeat-schedule
 backend/reproduce_sina.py
 backend/checkpoints/backend/.venv/
+
+.contract-runs/
