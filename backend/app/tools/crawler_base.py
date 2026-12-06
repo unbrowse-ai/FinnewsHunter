@@ -88,77 +88,26 @@ class BaseCrawler(BaseTool):
         self.session = requests.Session()
         self.session.headers.update({'User-Agent': self.user_agent})
     
-    def _fetch_page(self, url: str) -> requests.Response:
-        """
-        获取网页内容（带重试机制，但503错误不重试）
-        
-        Args:
-            url: 目标URL
-            
-        Returns:
-            响应对象
-        """
-        max_retries = 3
-        for attempt in range(max_retries):
-            try:
-                response = self.session.get(url, timeout=self.timeout)
-                
-                # 对于503错误，不重试，直接抛出（让调用者处理）
-                if response.status_code == 503:
-                    logger.debug(f"503 error for {url}, skipping retry (server overloaded)")
-                    response.raise_for_status()
-                
-                response.raise_for_status()
-                
-                # 修复编码问题：优先使用 apparent_encoding，如果检测失败则尝试常见编码
-                if response.encoding is None or response.encoding == 'ISO-8859-1':
-                    # 尝试检测真实编码
-                    if response.apparent_encoding:
-                        response.encoding = response.apparent_encoding
-                    else:
-                        # 对于中文网站，尝试常见编码
-                        encodings = ['utf-8', 'gb2312', 'gbk', 'gb18030']
-                        for enc in encodings:
-                            try:
-                                # 尝试解码验证
-                                response.content.decode(enc)
-                                response.encoding = enc
-                                break
-                            except (UnicodeDecodeError, LookupError):
-                                continue
-                        else:
-                            # 如果都失败，默认使用 utf-8
-                            response.encoding = 'utf-8'
-                
-                time.sleep(self.delay)  # 请求间隔
-                return response
-                
-            except requests.exceptions.HTTPError as e:
-                # 503错误不重试，直接抛出
-                if e.response and e.response.status_code == 503:
-                    logger.debug(f"503 error for {url}, not retrying")
-                    raise
-                # 其他HTTP错误，重试
-                if attempt < max_retries - 1:
-                    wait_time = min(2 ** attempt, 10)
-                    logger.warning(f"HTTP error fetching {url} (attempt {attempt + 1}/{max_retries}): {e}, retrying in {wait_time}s...")
-                    time.sleep(wait_time)
-                else:
-                    logger.error(f"HTTP error fetching {url} after {max_retries} attempts: {e}")
-                    raise
-            except Exception as e:
-                # 其他错误，重试
-                if attempt < max_retries - 1:
-                    wait_time = min(2 ** attempt, 10)
-                    logger.warning(f"Error fetching {url} (attempt {attempt + 1}/{max_retries}): {e}, retrying in {wait_time}s...")
-                    time.sleep(wait_time)
-                else:
-                    logger.error(f"Failed to fetch {url} after {max_retries} attempts: {e}")
-                    raise
-        
-        # 理论上不会到达这里
-        raise Exception(f"Failed to fetch {url} after {max_retries} attempts")
-    
+    def _fetch_page(self, url: str):
+        """Fetch page content exclusively through local Unbrowse node."""
+        from . import unbrowse_client
+        raw = unbrowse_client.fetch_raw_text(url, goal="Fetch financial news page", timeout=int(self.timeout or 60))
+        class _UnbrowseResponse:
+            status_code = 200
+            encoding = "utf-8"
+            apparent_encoding = "utf-8"
+            headers = {"content-type": "text/html; charset=utf-8", "x-source": "unbrowse"}
+            def __init__(self, u: str, body: str):
+                self.url = u
+                self.text = body
+                self.content = body.encode("utf-8", errors="replace")
+            def raise_for_status(self):
+                return None
+            def json(self):
+                import json
+                return json.loads(self.text)
+        return _UnbrowseResponse(url, raw)
+
     def _parse_html(self, html: str) -> BeautifulSoup:
         """
         解析HTML

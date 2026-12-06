@@ -1,5 +1,8 @@
 # FinnewsHunter：金融新闻驱动的多智能体投资决策平台
 
+> **Unbrowse-Only Fork:** Removes BochaAI web search, Jina Reader (`r.jina.ai`), and Playwright crawlers. All web search (`UnbrowseSearchTool`), enhanced article crawling (`EnhancedCrawler`), and base news crawler fetches (`BaseCrawler._fetch_page`) run locally through **Unbrowse** (`UNBROWSE_NODE`, default `http://127.0.0.1:7788`) via the vendored zero-dependency official `unbrowse` Python SDK (`backend/app/tools/unbrowse/`).
+
+
 <div align="right">
   <a href="README_zn.md">中文版</a> | <a href="README.md">English</a>
 </div>

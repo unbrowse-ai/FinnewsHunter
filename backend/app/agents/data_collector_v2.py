@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from agenticx.core.agent import Agent
 from ..services.llm_service import get_llm_provider
 from ..services.stock_data_service import stock_data_service
-from ..tools.bochaai_search import bochaai_search, SearchResult
+from ..tools.unbrowse_search import unbrowse_search as bochaai_search, SearchResult
 from ..tools.interactive_crawler import InteractiveCrawler
 
 logger = logging.getLogger(__name__)
